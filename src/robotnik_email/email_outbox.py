@@ -54,7 +54,7 @@ class EmailOutbox:
             if batch and now < batch[0]:
                 return None
             # Strict FIFO: a failed first item waits for its retry before later items.
-            row = self.db.execute("SELECT id,message,fallback,next_attempt FROM emails WHERE status='pending' ORDER BY id LIMIT 1").fetchone()
+            row = self.db.execute("SELECT id,message,fallback,next_attempt FROM emails WHERE status='pending' AND created > ? ORDER BY id LIMIT 1", (now - 30 * 86400,)).fetchone()
             return row[:3] if row and row[3] <= now else None
 
     def record(self, item_id, success, error='', now=None):
