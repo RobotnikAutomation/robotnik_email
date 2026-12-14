@@ -24,6 +24,7 @@ class EmailOutbox:
                 last_attempt REAL, next_attempt REAL NOT NULL DEFAULT 0, sent_at REAL,
                 last_error TEXT)''')
             self.db.execute('CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value REAL NOT NULL)')
+            self.db.execute('CREATE INDEX IF NOT EXISTS emails_status_id ON emails(status, id)')
 
     def enqueue(self, message, fallback, now=None):
         now = time.time() if now is None else now
